@@ -1,0 +1,15 @@
+services:
+  localstack:
+    image: localstack/localstack-pro:latest
+    container_name: ovsc-localstack
+    ports:
+      - "4566:4566"
+      - "4571:4571"
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:?LOCALSTACK_AUTH_TOKEN must be set in the shell or .env file}
+      DEBUG: 0
+      LAMBDA_EXECUTOR: docker-reuse
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      - "./volume:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
