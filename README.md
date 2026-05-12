@@ -3,7 +3,7 @@
 The same order-processing saga implemented two ways:
 
 - **`choreography/`** - four Lambdas coordinated through EventBridge events. No central controller.
-- **`orchestration/`** - the same four Lambdas driven by an AWS Step Functions state machine. *(coming in post 02)*
+- **`orchestration/`** - the same four Lambdas driven by an AWS Step Functions state machine.
 
 Both deploy to LocalStack so you can run the comparison locally.
 
@@ -23,33 +23,44 @@ Plus compensating actions when something fails. Trigger an in-stock order, watch
 
 Docker is required either way.
 
-## Quick start (choreography)
+## Quick start
 
 ```sh
 cp .env.example .env
 # add your LOCALSTACK_AUTH_TOKEN
 docker compose up -d
 pnpm install
-pnpm --filter @orchestration-vs-choreography/choreography deploy
-pnpm --filter @orchestration-vs-choreography/choreography trigger
-pnpm --filter @orchestration-vs-choreography/choreography tail
 ```
 
-To force the failure paths, pass a custom payload:
+Then run either subfolder:
+
+```sh
+# choreography
+pnpm --filter ./choreography run deploy
+pnpm --filter ./choreography run trigger
+
+# orchestration
+pnpm --filter ./orchestration run deploy
+pnpm --filter ./orchestration run trigger
+```
+
+Force the failure paths by passing a custom payload:
 
 ```sh
 # out of stock
-pnpm --filter ./choreography trigger '{"customerId":"CUST-001","sku":"OUT-OF-STOCK","quantity":1,"amount":10}'
+pnpm --filter ./choreography run trigger '{"customerId":"CUST-001","sku":"OUT-OF-STOCK","quantity":1,"amount":10}'
 
 # card declined (inventory will then be released)
-pnpm --filter ./choreography trigger '{"customerId":"CUST-DECLINE","sku":"GLASSES-AVON","quantity":1,"amount":10}'
+pnpm --filter ./choreography run trigger '{"customerId":"CUST-DECLINE","sku":"GLASSES-AVON","quantity":1,"amount":10}'
 ```
+
+Swap `./choreography` for `./orchestration` to run the same scenarios through the Step Functions state machine.
 
 ## Posts
 
-- [Choreography with EventBridge](https://danieljohnmorris.com/writing/saga-choreography-eventbridge/)
-- *Orchestration with Step Functions* - coming next
-- *Orchestration vs choreography - which to choose* - coming after that
+- [Choreography with EventBridge](https://danieljohnmorris.com/writing/choreography-with-eventbridge/)
+- [Orchestration with Step Functions](https://danieljohnmorris.com/writing/orchestration-with-step-functions/)
+- [Orchestration vs choreography: which to choose](https://danieljohnmorris.com/writing/orchestration-vs-choreography/)
 
 ## Author
 
